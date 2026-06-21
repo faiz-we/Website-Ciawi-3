@@ -1,0 +1,299 @@
+.page {
+  padding-bottom: 8rem;
+  background-color: var(--bg-main);
+}
+
+/* Filters styles */
+.filterContainer {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: -2rem;
+  margin-bottom: 4rem;
+  position: relative;
+  z-index: 10;
+}
+
+.filterBtn {
+  padding: 0.65rem 1.5rem;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.filterBtn:hover {
+  color: var(--brand-red);
+  border-color: var(--brand-red);
+}
+
+.filterBtn.filterActive {
+  background-color: var(--brand-red);
+  color: var(--brand-white);
+  border-color: var(--brand-red);
+  box-shadow: var(--shadow-md);
+}
+
+/* Timeline Layout styles */
+.timelineContainer {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 0;
+}
+
+.timelineLine {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--brand-navy) 0%, var(--brand-red) 50%, var(--brand-yellow) 100%);
+  transform: translateX(-50%);
+  border-radius: var(--radius-full);
+  z-index: 1;
+}
+
+:root[data-theme='dark'] .timelineLine {
+  background: linear-gradient(180deg, var(--color-primary) 0%, var(--brand-red) 50%, var(--brand-yellow) 100%);
+}
+
+.timelineGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+
+.timelineItem {
+  position: relative;
+  width: 50%;
+  z-index: 2;
+}
+
+.leftSide {
+  left: 0;
+  padding-right: 3rem;
+}
+
+.rightSide {
+  left: 50%;
+  padding-left: 3rem;
+}
+
+/* Timeline Central dot indicators */
+.timelineDot {
+  position: absolute;
+  top: 1.5rem;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background-color: var(--brand-white);
+  border: 4px solid var(--brand-yellow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.3s ease;
+}
+
+:root[data-theme='dark'] .timelineDot {
+  background-color: var(--bg-card);
+}
+
+.card:hover ~ .timelineDot,
+.timelineItem:hover .timelineDot {
+  transform: scale(1.2) rotate(15deg);
+  background-color: var(--brand-red);
+  border-color: var(--brand-red);
+}
+
+.dotIcon {
+  font-size: 0.85rem;
+  color: var(--brand-yellow);
+}
+
+.timelineItem:hover .dotIcon {
+  color: var(--brand-white);
+}
+
+.leftSide .timelineDot {
+  right: -16px;
+}
+
+.rightSide .timelineDot {
+  left: -16px;
+}
+
+/* Content cards */
+.card {
+  background-color: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.levelBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.5px;
+}
+
+.badgeNasional {
+  background-color: rgba(241, 211, 2, 0.15);
+  color: #a89200;
+}
+:root[data-theme='dark'] .badgeNasional {
+  background-color: rgba(246, 223, 59, 0.2);
+  color: var(--brand-yellow);
+}
+
+.badgeProvinsi {
+  background-color: rgba(35, 87, 137, 0.1);
+  color: var(--brand-navy);
+}
+:root[data-theme='dark'] .badgeProvinsi {
+  background-color: rgba(58, 123, 191, 0.2);
+  color: var(--color-primary);
+}
+
+.badgeKabupaten {
+  background-color: rgba(193, 41, 46, 0.08);
+  color: var(--brand-red);
+}
+:root[data-theme='dark'] .badgeKabupaten {
+  background-color: rgba(224, 61, 67, 0.15);
+  color: #ff6e73;
+}
+
+.badgeSekolah {
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
+}
+
+.yearBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.achTitle {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.studentInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background-color: var(--bg-secondary);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+}
+
+.studentPhoto {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  border: 2px solid var(--border-color);
+}
+
+.studentLabel {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.studentName {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.desc {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.noResults {
+  text-align: center;
+  padding: 4rem 0;
+  color: var(--text-muted);
+}
+
+.noResults h3 {
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+}
+
+/* Responsive configurations */
+@media (max-width: 768px) {
+  .timelineLine {
+    left: 20px;
+  }
+  .timelineItem {
+    width: 100%;
+  }
+  .leftSide {
+    left: 0;
+    padding-right: 0;
+    padding-left: 3rem;
+  }
+  .rightSide {
+    left: 0;
+    padding-left: 3rem;
+  }
+  .leftSide .timelineDot {
+    left: 4px;
+    right: auto;
+  }
+  .rightSide .timelineDot {
+    left: 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .timelineContainer {
+    padding: 1rem 0;
+  }
+  .card {
+    padding: 1.5rem;
+  }
+  .achTitle {
+    font-size: 1.15rem;
+  }
+}

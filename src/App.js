@@ -1,24 +1,38 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { ThemeProvider } from "./hooks/useTheme";
+import { initializeData } from "./utils/storage";
+import RootLayout from "./layouts/RootLayout";
+import Home from "./pages/Home";
+import Pembimbing from "./pages/Pembimbing";
+import Siswa from "./pages/Siswa";
+import Prestasi from "./pages/Prestasi";
+import Sertifikat from "./pages/Sertifikat";
+import Dokumentasi from "./pages/Dokumentasi";
 
 function App() {
+  useEffect(() => {
+    initializeData();
+  }, []);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <ThemeProvider>
+      <Router>
+        <RootLayout>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/pembimbing" element={<Pembimbing />} />
+            <Route path="/siswa" element={<Siswa />} />
+            <Route path="/prestasi" element={<Prestasi />} />
+            <Route path="/sertifikat" element={<Sertifikat />} />
+            <Route path="/dokumentasi" element={<Dokumentasi />} />
+            
+            {/* Catch-all redirect to Home */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </RootLayout>
+      </Router>
+    </ThemeProvider>
   );
 }
 
