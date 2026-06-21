@@ -7,19 +7,12 @@ import styles from "./Dokumentasi.module.css";
 
 const containerVariants = {
   initial: {},
-  animate: {
-    transition: { staggerChildren: 0.05 }
-  }
+  animate: { transition: { staggerChildren: 0.05 } }
 };
 
 const itemVariants = {
   initial: { opacity: 0, scale: 0.95, y: 30 },
-  animate: { 
-    opacity: 1, 
-    scale: 1, 
-    y: 0, 
-    transition: { type: "spring", stiffness: 200, damping: 22 } 
-  },
+  animate: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 200, damping: 22 } },
   exit: { opacity: 0, scale: 0.95, y: 30, transition: { duration: 0.2 } }
 };
 
@@ -85,18 +78,10 @@ export default function Dokumentasi() {
     <div className={styles.page}>
       <div className="page-header">
         <div className="container">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
+          <motion.h1 initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             Dokumentasi Kegiatan
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.2 }}>
             Jelajahi kumpulan momen berharga, agenda pembinaan, aksi sosial, dan kebersamaan di Rayon Ciawi 3.
           </motion.p>
         </div>
@@ -115,42 +100,23 @@ export default function Dokumentasi() {
           ))}
         </div>
 
-        <motion.div
-          layout
-          variants={containerVariants}
-          initial="initial"
-          animate="animate"
-          key={selectedCategory}
-          className={styles.gallery}
-        >
+        <motion.div layout variants={containerVariants} initial="initial" animate="animate" key={selectedCategory} className={styles.gallery}>
           <AnimatePresence mode="popLayout">
             {filteredData.map((item) => (
-              <motion.div
-                key={item.id}
-                layout
-                variants={itemVariants}
-                className={styles.galleryItem}
-                onClick={() => openLightbox(item)}
-              >
+              <motion.div key={item.id} layout variants={itemVariants} className={styles.galleryItem} onClick={() => openLightbox(item)}>
                 <div className={styles.imageCard} style={{ position: "relative" }}>
-                  <img
-                    src={item.foto}
-                    alt={item.namaKegiatan}
-                    className={styles.photo}
-                  />
+                  <img src={item.foto} alt={item.namaKegiatan} className={styles.photo} />
                   <div className={styles.overlay}>
                     <FiMaximize2 className={styles.detailIcon} />
                     <div className={styles.overlayInfo}>
-                      <span className={styles.overlayDate}>
-                        <FiCalendar /> {item.tanggal}
-                      </span>
+                      <span className={styles.overlayDate}><FiCalendar /> {item.tanggal}</span>
                       <h3 className={styles.overlayTitle}>{item.namaKegiatan}</h3>
                     </div>
                   </div>
-                  {/* <EditPhotoButton
+                  <EditPhotoButton
                     loading={loadingId === item.id}
                     onPhotoChange={(file) => handlePhotoChange(item, file)}
-                  /> */}
+                  />
                 </div>
               </motion.div>
             ))}
@@ -160,46 +126,23 @@ export default function Dokumentasi() {
 
       <AnimatePresence>
         {activeLightboxItem && (
-          <motion.div
-            className={styles.lightbox}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={closeLightbox}
-          >
-            <button className={styles.closeBtn} onClick={closeLightbox} aria-label="Close Lightbox">
-              <FiX />
-            </button>
-
-            <button className={`${styles.navBtn} ${styles.prevBtn}`} onClick={(e) => navigateLightbox(-1, e)} aria-label="Previous image">
-              <FiChevronLeft />
-            </button>
-            <button className={`${styles.navBtn} ${styles.nextBtn}`} onClick={(e) => navigateLightbox(1, e)} aria-label="Next image">
-              <FiChevronRight />
-            </button>
-
+          <motion.div className={styles.lightbox} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={closeLightbox}>
+            <button className={styles.closeBtn} onClick={closeLightbox} aria-label="Close Lightbox"><FiX /></button>
+            <button className={`${styles.navBtn} ${styles.prevBtn}`} onClick={(e) => navigateLightbox(-1, e)} aria-label="Previous image"><FiChevronLeft /></button>
+            <button className={`${styles.navBtn} ${styles.nextBtn}`} onClick={(e) => navigateLightbox(1, e)} aria-label="Next image"><FiChevronRight /></button>
             <motion.div
               className={`${styles.lightboxContent} glass`}
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
+              initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }}
               transition={{ type: "spring", stiffness: 200, damping: 25 }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className={styles.lightboxImageContainer}>
-                <img
-                  src={activeLightboxItem.foto}
-                  alt={activeLightboxItem.namaKegiatan}
-                  className={styles.lightboxImage}
-                />
+                <img src={activeLightboxItem.foto} alt={activeLightboxItem.namaKegiatan} className={styles.lightboxImage} />
               </div>
-
               <div className={styles.lightboxDetails}>
                 <div className={styles.lightboxHeader}>
                   <span className={styles.categoryBadge}>{activeLightboxItem.kategori}</span>
-                  <span className={styles.lightboxDate}>
-                    <FiCalendar /> {activeLightboxItem.tanggal}
-                  </span>
+                  <span className={styles.lightboxDate}><FiCalendar /> {activeLightboxItem.tanggal}</span>
                 </div>
                 <h2 className={styles.lightboxTitle}>{activeLightboxItem.namaKegiatan}</h2>
                 <p className={styles.lightboxDesc}>{activeLightboxItem.deskripsi}</p>

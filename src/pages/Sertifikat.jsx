@@ -1,26 +1,19 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiSearch, FiLayers, FiEye } from "react-icons/fi";
-import { getData, STORAGE_KEYS, fetchPhotos, updateCertPhoto } from "../utils/storage";
+import { getData, STORAGE_KEYS, fetchPhotos, uploadPhoto } from "../utils/storage";
 import CertificateModal from "../components/CertificateModal";
 import EditPhotoButton from "../components/EditPhotoButton";
 import styles from "./Sertifikat.module.css";
 
 const containerVariants = {
   initial: {},
-  animate: {
-    transition: { staggerChildren: 0.08 }
-  }
+  animate: { transition: { staggerChildren: 0.08 } }
 };
 
 const cardVariants = {
   initial: { opacity: 0, scale: 0.95, y: 30 },
-  animate: { 
-    opacity: 1, 
-    scale: 1, 
-    y: 0,
-    transition: { type: "spring", stiffness: 200, damping: 20 }
-  },
+  animate: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 200, damping: 20 } },
   exit: { opacity: 0, scale: 0.95, y: 30, transition: { duration: 0.2 } }
 };
 
@@ -44,42 +37,15 @@ export default function Sertifikat() {
   const handlePhotoChange = async (cert, file) => {
     setLoadingId(cert.id);
     try {
-      const { supabase } = await import("../utils/supabase");
-      const ext = file.name.split(".").pop();
-      const filePath = `${STORAGE_KEYS.SERTIFIKAT}/${cert.id}_${Date.now()}.${ext}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("photos")
-        .upload(filePath, file, { upsert: true });
-
-      if (uploadError) throw uploadError;
-
-      const { data: urlData } = supabase.storage
-        .from("photos")
-        .getPublicUrl(filePath);
-
-      const publicUrl = urlData.publicUrl;
-
-      const { error: dbError } = await supabase
-        .from("photos")
-        .upsert(
-          { entity_key: STORAGE_KEYS.SERTIFIKAT, entity_id: String(cert.id), url: publicUrl, updated_at: new Date().toISOString() },
-          { onConflict: "entity_key,entity_id" }
-        );
-
-      if (dbError) throw dbError;
-
-      const newMap = { ...photoMap, [String(cert.id)]: publicUrl };
-      setPhotoMap(newMap);
-      const updatedList = getData(STORAGE_KEYS.SERTIFIKAT, newMap);
-      setCertList(updatedList);
-
-      // Update modal jika sedang terbuka
-      if (activeModalCert?.id === cert.id) {
-        setActiveModalCert((prev) => ({ ...prev, fotoSertifikat: publicUrl }));
+      const url = await uploadPhoto(STORAGE_KEYS.SERTIFIKAT, cert.id, file);
+      if (url) {
+        const newMap = { ...photoMap, [String(cert.id)]: url };
+        setPhotoMap(newMap);
+        setCertList(getData(STORAGE_KEYS.SERTIFIKAT, newMap));
+        if (activeModalCert?.id === cert.id) {
+          setActiveModalCert((prev) => ({ ...prev, fotoSertifikat: url }));
+        }
       }
-    } catch (err) {
-      console.error("Upload sertifikat error:", err);
     } finally {
       setLoadingId(null);
     }
@@ -92,7 +58,7 @@ export default function Sertifikat() {
 
   const filteredCerts = useMemo(() => {
     return certList.filter((cert) => {
-      const matchesSearch = 
+      const matchesSearch =
         cert.namaSertifikat.toLowerCase().includes(searchQuery.toLowerCase()) ||
         cert.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
         cert.penerbit.toLowerCase().includes(searchQuery.toLowerCase());
@@ -105,18 +71,10 @@ export default function Sertifikat() {
     <div className={styles.page}>
       <div className="page-header">
         <div className="container">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
+          <motion.h1 initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             Sertifikat Kompetensi
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.2 }}>
             Pusat arsip sertifikasi kompetensi industri dan piagam penghargaan yang diperoleh siswa Rayon Ciawi 3.
           </motion.p>
         </div>
@@ -134,7 +92,6 @@ export default function Sertifikat() {
               className={styles.searchInput}
             />
           </div>
-
           <div className={styles.categories}>
             <FiLayers className={styles.categoryIcon} />
             <div className={styles.catPills}>
@@ -151,13 +108,7 @@ export default function Sertifikat() {
           </div>
         </div>
 
-        <motion.div
-          layout
-          variants={containerVariants}
-          initial="initial"
-          animate="animate"
-          className={styles.grid}
-        >
+        <motion.div layout variants={containerVariants} initial="initial" animate="animate" className={styles.grid}>
           <AnimatePresence mode="popLayout">
             {filteredCerts.length > 0 ? (
               filteredCerts.map((cert) => (
@@ -165,38 +116,25 @@ export default function Sertifikat() {
                   key={cert.id}
                   layout
                   variants={cardVariants}
-                  whileHover={{ 
-                    y: -8,
-                    boxShadow: "var(--shadow-card-hover)",
-                    transition: { duration: 0.2 }
-                  }}
+                  whileHover={{ y: -8, boxShadow: "var(--shadow-card-hover)", transition: { duration: 0.2 } }}
                   className={`${styles.card} glass`}
                   onClick={() => setActiveModalCert(cert)}
                 >
                   <div className={styles.thumbnailWrapper} style={{ position: "relative" }}>
-                    <img
-                      src={cert.fotoSertifikat}
-                      alt={cert.namaSertifikat}
-                      className={styles.thumbnail}
-                    />
+                    <img src={cert.fotoSertifikat} alt={cert.namaSertifikat} className={styles.thumbnail} />
                     <div className={styles.thumbnailOverlay}>
-                      <span className={styles.previewBtn}>
-                        <FiEye /> Lihat Detail
-                      </span>
+                      <span className={styles.previewBtn}><FiEye /> Lihat Detail</span>
                     </div>
-                    {/* <EditPhotoButton
+                    <EditPhotoButton
                       loading={loadingId === cert.id}
                       onPhotoChange={(file) => handlePhotoChange(cert, file)}
-                    /> */}
+                    />
                   </div>
-
                   <div className={styles.cardBody}>
                     <span className={styles.kategoriBadge}>{cert.kategori}</span>
                     <h3 className={styles.certName}>{cert.namaSertifikat}</h3>
                     <p className={styles.issuer}>Penerbit: <strong>{cert.penerbit}</strong></p>
-                    
                     <div className={styles.divider}></div>
-                    
                     <div className={styles.cardFooter}>
                       <div>
                         <span className={styles.studentLabel}>Pemegang:</span>
@@ -208,12 +146,7 @@ export default function Sertifikat() {
                 </motion.div>
               ))
             ) : (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className={styles.noResults}
-              >
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={styles.noResults}>
                 <h3>Sertifikat Tidak Ditemukan</h3>
                 <p>Silakan coba kata kunci pencarian atau filter kategori lainnya.</p>
               </motion.div>
@@ -223,10 +156,7 @@ export default function Sertifikat() {
       </div>
 
       {activeModalCert && (
-        <CertificateModal
-          cert={activeModalCert}
-          onClose={() => setActiveModalCert(null)}
-        />
+        <CertificateModal cert={activeModalCert} onClose={() => setActiveModalCert(null)} />
       )}
     </div>
   );

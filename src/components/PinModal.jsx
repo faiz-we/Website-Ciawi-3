@@ -17,7 +17,7 @@ export default function PinModal({ isOpen, onSuccess, onClose }) {
       setError(false);
       setTimeout(() => inputRefs[0].current?.focus(), 100);
     }
-  }, [isOpen]);
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleChange = (index, value) => {
     if (!/^\d?$/.test(value)) return;
