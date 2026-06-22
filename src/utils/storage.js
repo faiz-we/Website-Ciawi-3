@@ -182,3 +182,84 @@ export const updatePhoto = () => {};
 export const updateCertPhoto = () => {};
 export const syncPhotoToPrestasi = () => {};
 export const uploadAndSyncToPrestasi = () => {};
+
+// ─── PROFILE FUNCTIONS ────────────────────────────────────────────────────────
+
+/**
+ * Ambil profil siswa berdasarkan siswa_id dari Supabase.
+ * @param {string|number} siswaId
+ * @returns {Promise<Object|null>}
+ */
+export const fetchProfile = async (siswaId) => {
+  try {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("siswa_id", String(siswaId))
+      .single();
+
+    if (error && error.code !== "PGRST116") throw error; // PGRST116 = not found
+    return data || null;
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+
+/**
+ * Simpan/update profil siswa ke Supabase.
+ * @param {string|number} siswaId
+ * @param {Object} profileData - { deskripsi, alamat, cv_url }
+ * @returns {Promise<boolean>} true jika berhasil
+ */
+export const saveProfile = async (siswaId, profileData) => {
+  try {
+    const { error } = await supabase
+      .from("profiles")
+      .upsert(
+        {
+          siswa_id: String(siswaId),
+          ...profileData,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "siswa_id" }
+      );
+
+    if (error) {
+      console.error("saveProfile error:", error);
+      throw error;
+    }
+    return true;
+  } catch (error) {
+    console.error("Error saving profile:", error);
+    return false;
+  }
+};
+
+/**
+ * Upload file CV (PDF/gambar) ke Supabase Storage.
+ * @param {string|number} siswaId
+ * @param {File} file
+ * @returns {Promise<string|null>} public URL atau null
+ */
+export const uploadCV = async (siswaId, file) => {
+  try {
+    const ext = file.name.split(".").pop();
+    const filePath = `cv/${siswaId}_${Date.now()}.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("photos")
+      .upload(filePath, file, { upsert: true });
+
+    if (uploadError) throw uploadError;
+
+    const { data: urlData } = supabase.storage
+      .from("photos")
+      .getPublicUrl(filePath);
+
+    return urlData.publicUrl;
+  } catch (error) {
+    console.error("Error uploading CV:", error);
+    return null;
+  }
+};

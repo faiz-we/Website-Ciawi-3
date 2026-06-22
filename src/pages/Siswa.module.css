@@ -363,6 +363,8 @@
 .overlayFooter {
   margin-top: auto;
   width: 100%;
+  display: flex;
+  gap: 0.5rem;
 }
 
 .emailLink {
@@ -376,10 +378,32 @@
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
   font-weight: 600;
-  width: 100%;
+  flex: 1;
 }
 
 .emailLink:hover {
+  background-color: var(--brand-yellow);
+  color: var(--brand-black);
+}
+
+.profileLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: rgba(255,255,255,0.15);
+  color: var(--brand-white);
+  padding: 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  flex: 1;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.profileLink:hover {
   background-color: var(--brand-yellow);
   color: var(--brand-black);
 }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiSearch, FiMail, FiBookOpen, FiAward } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
+import { FiSearch, FiMail, FiBookOpen, FiAward, FiUser } from "react-icons/fi";
 import { getData, STORAGE_KEYS, fetchPhotos, uploadPhoto, syncPhotoUrlToPrestasi } from "../utils/storage";
 import EditPhotoButton from "../components/EditPhotoButton";
 import styles from "./Siswa.module.css";
@@ -24,6 +25,7 @@ export default function Siswa() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedMajor, setSelectedMajor] = useState("ALL");
   const [hasAchievementsOnly, setHasAchievementsOnly] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const load = async () => {
@@ -135,6 +137,8 @@ export default function Siswa() {
                   variants={cardVariants}
                   whileHover={{ y: -8, boxShadow: "var(--glow-accent)", transition: { duration: 0.25 } }}
                   className={styles.card}
+                  onClick={() => navigate(`/siswa/${student.id}`)}
+                  style={{ cursor: "pointer" }}
                 >
                   <div className={styles.cardHeader}>
                     <div className={styles.photoFrame} style={{ position: "relative" }}>
@@ -170,9 +174,19 @@ export default function Siswa() {
                         </div>
                       )}
                       <div className={styles.overlayFooter}>
-                        <a href={`mailto:${student.email}`} className={styles.emailLink}>
+                        <a
+                          href={`mailto:${student.email}`}
+                          className={styles.emailLink}
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <FiMail /> Hubungi
                         </a>
+                        <button
+                          className={styles.profileLink}
+                          onClick={(e) => { e.stopPropagation(); navigate(`/siswa/${student.id}`); }}
+                        >
+                          <FiUser /> Profil
+                        </button>
                       </div>
                     </div>
                   </div>
